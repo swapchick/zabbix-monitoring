@@ -1,0 +1,48 @@
+zabbix_export:
+  version: '7.0'
+  host_groups:
+    - uuid: dc579cd7a1a34222933f24f52a68bcd8
+      name: 'Linux servers'
+    - uuid: 6f6799aa69e844b4b3918f779f2abf08
+      name: 'Zabbix servers'
+  hosts:
+    - host: monitored-host
+      name: 'Monitored Ubuntu Server'
+      templates:
+        - name: 'Linux by Zabbix agent'
+      groups:
+        - name: 'Linux servers'
+      interfaces:
+        - ip: 192.168.56.20
+          interface_ref: if1
+      httptests:
+        - name: 'Nginx availability'
+          delay: 30s
+          steps:
+            - name: Homepage
+              url: 'http://192.168.56.20/'
+              follow_redirects: 'NO'
+              timeout: 5s
+              required: 'Welcome to nginx!'
+              status_codes: '200'
+      inventory_mode: DISABLED
+    - host: 'Zabbix server'
+      name: 'Zabbix server'
+      templates:
+        - name: 'Linux by Zabbix agent'
+        - name: 'Zabbix server health'
+      groups:
+        - name: 'Zabbix servers'
+      interfaces:
+        - interface_ref: if1
+      inventory:
+        name: zabbix-server
+        os: 'Linux version 6.8.0-155-generic (buildd@bos03-arm64-022) (aarch64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU '
+      inventory_mode: AUTOMATIC
+  triggers:
+    - expression: 'avg(/monitored-host/system.cpu.util,2m)>80'
+      name: 'Lab: CPU utilization exceeds 80%'
+      priority: WARNING
+    - expression: 'last(/monitored-host/web.test.fail[Nginx availability])<>0'
+      name: 'Nginx web server is unavailable'
+      priority: HIGH

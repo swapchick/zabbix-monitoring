@@ -1,0 +1,42 @@
+# macOS and editors
+.DS_Store
+.idea/
+*.swp
+~$*
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.psk
+secrets/
+configs/zabbix_server.conf
+zabbix.conf.php
+id_rsa
+id_ed25519
+
+# Virtual machines and database dumps
+*.iso
+*.vdi
+*.vmdk
+*.vbox
+*.vbox-prev
+*.ova
+*.vhd
+*.vhdx
+*.sav
+*.sql
+*.sql.gz
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+
+# Archives and macOS resource forks
+__MACOSX/
+._*
+*.zip
+.vscode/
